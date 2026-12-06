@@ -7,6 +7,23 @@ const ENTRY =
 if (ENTRY.length > 600) {
   throw new Error(`Entry too long: ${ENTRY.length} chars (limit 600)`);
 }
+if (ENTRY.length < 1) {
+  throw new Error("Entry must not be empty");
+}
+
+// The judge brief needs three things in the text: a price call, a thesis, and
+// an invalidation level. Check the call and the invalidation are actually there.
+const priceMatch = ENTRY.match(/\$([\d,]+(?:\.\d+)?)/);
+if (!priceMatch) {
+  throw new Error("Entry must name a USD price for ETH tomorrow");
+}
+const target = Number(priceMatch[1].replace(/,/g, ""));
+if (!Number.isFinite(target) || target <= 0) {
+  throw new Error(`Entry price must be a positive number, got ${priceMatch[1]}`);
+}
+if (!ENTRY.includes("Invalidation:")) {
+  throw new Error("Entry must state its invalidation level");
+}
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
 mkdirSync(outDir, { recursive: true });
